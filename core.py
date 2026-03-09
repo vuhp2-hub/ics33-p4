@@ -27,7 +27,17 @@ Why this usage is correct:
 1. Each rule describes a variable.
 2. That variable can use other variables
 3. The other variables can have options for a degree of weighted randomness.
+
+core.py implements this algorithm:
+    - To generate a sentence from a grammar, it will look up the rule corresponding to the start variable, then ask that rule to generate a sentence fragment.
+    - To generate a sentence fragment from a rule, one of its options will be chosen at random (in accordance with their weights), which will then be asked to generate a sentence fragment.
+    - To generate a sentence fragment from an option, iterate through its symbols, generating sentence fragments from each one.
+    - To generate a sentence fragment from a variable symbol, ask the grammar for the rule corresponding to that variable, then ask that rule to generate a sentence fragment.
+    - To generate a sentence fragment from a terminal symbol, yield only the value of that terminal; that's its sentence fragment.
+
 """
+
+import random
 
 
 class Terminal:
@@ -39,12 +49,23 @@ class Terminal:
     def get_value(self):
         return self._value
 
+    def generate(self, _: Grammar):
+        yield self._value
+
 
 class Variable:
     """Symbols meant to be replaced by options, referring to a rule by name"""
 
     def __init__(self, name: str):
-        self.name = name
+        self._name = name
+
+    def get_name(self):
+        return self._name
+
+    def generate(self, grammar: Grammar):
+        """Call the rule that describes this variable name"""
+        rule = grammar.get_rule(self._name)
+        yield from rule.generate(grammar)
 
 
 class Option:
@@ -60,6 +81,10 @@ class Option:
     def get_symbols(self):
         return self._symbols
 
+    def generate(self, grammar: Grammar):
+        for symbol in self._symbols:
+            yield from symbol.generate(grammar)
+
 
 class Rule:
     """Rule for one variable, with one or more options"""
@@ -74,6 +99,14 @@ class Rule:
     def get_options(self):
         return self._options
 
+    def generate(self, grammar: Grammar):
+        """Generate a rule"""
+        weights = [option.get_weight() for option in self._options]
+        # random.choices: k=1 (number of selections), weights=sequence of relative weights for each item in list; higher means
+        # greater chance
+        chosen = random.choices(self._options, weights=weights, k=1)[0]
+        yield from chosen.generate(grammar)
+
 
 class Grammar:
     """Rules application: mapping variable names to rules."""
@@ -83,3 +116,11 @@ class Grammar:
 
     def get_rules(self):
         return self._rules
+
+    def get_rule(self, variable_name: str):
+        return self._rules[variable_name]
+
+    def generate(self, start_variable: str):
+        """Generate the starter rule"""
+        rule = self.get_rule(start_variable)
+        yield from rule.generate(self)
