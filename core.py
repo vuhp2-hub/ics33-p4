@@ -29,30 +29,57 @@ Why this usage is correct:
 3. The other variables can have options for a degree of weighted randomness.
 """
 
+
 class Terminal:
     """Symbols that cannot be replaced, direct output"""
-    def __init__(self):
-        pass
+
+    def __init__(self, value: str):
+        self._value = value
+
+    def get_value(self):
+        return self._value
 
 
 class Variable:
     """Symbols meant to be replaced by options, referring to a rule by name"""
-    def __init__(self):
-        pass
+
+    def __init__(self, name: str):
+        self.name = name
+
 
 class Option:
     """A (weighted) possible replacement for variable(s) in a rule."""
-    def __init__(self):
-        pass
+
+    def __init__(self, weight: int, symbols: list[Terminal | Variable]):
+        self._weight = weight
+        self._symbols = symbols
+
+    def get_weight(self):
+        return self._weight
+
+    def get_symbols(self):
+        return self._symbols
+
 
 class Rule:
     """Rule for one variable, with one or more options"""
-    def __init__(self):
-        pass
+
+    def __init__(self, variable_name: str, options: list[Option]):
+        self._variable_name = variable_name
+        self._options = options
+
+    def get_variable_name(self):
+        return self._variable_name
+
+    def get_options(self):
+        return self._options
+
 
 class Grammar:
     """Rules application: mapping variable names to rules."""
+
     def __init__(self, rules: dict):
-        self.rules = rules
+        self._rules = rules
+
     def get_rules(self):
-        return self.rules
+        return self._rules
