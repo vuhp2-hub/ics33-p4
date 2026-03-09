@@ -6,3 +6,6 @@ __pycache__
 *.bundle
 *.coverage
 /venv
+.direnv/
+.envrc
+flake.lock
