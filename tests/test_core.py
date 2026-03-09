@@ -83,5 +83,59 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(result, ["excited"])
 
 
+class FakeChooser:
+    def __init__(self, index):
+        self.index = index
+
+    def __call__(self, options, weights=None, k=1):
+        return [options[self.index]]
+
+
+class RuleRandomTests(unittest.TestCase):
+    def test_rule_chooses_first_option_with_fake_chooser(self):
+        rule = Rule(
+            "Adjective",
+            [Option(1, [Terminal("happy")]), Option(1, [Terminal("excited")])],
+        )
+
+        grammar = Grammar({})
+        chooser = FakeChooser(0)
+        result = list(rule.generate(grammar, chooser))
+        self.assertEqual(result, ["happy"])
+
+    def test_rule_chooses_second_option_with_fake_chooser(self):
+        rule = Rule(
+            "Adjective",
+            [Option(1, [Terminal("happy")]), Option(1, [Terminal("excited")])],
+        )
+
+        grammar = Grammar({})
+        chooser = FakeChooser(1)
+        result = list(rule.generate(grammar, chooser))
+        self.assertEqual(result, ["excited"])
+
+
+class GrammarChooserTests(unittest.TestCase):
+    def test_full_generation_with_fake_choice(self):
+        grammar = Grammar(
+            {
+                "Start": Rule(
+                    "Start",
+                    [
+                        Option(1, [Variable("Adj")]),
+                    ],
+                ),
+                "Adj": Rule(
+                    "Adj",
+                    [Option(1, [Terminal("happy")]), Option(1, [Terminal("perfect")])],
+                ),
+            }
+        )
+
+        chooser = FakeChooser(0)
+        result = list(grammar.generate("Start", chooser))
+        self.assertEqual(result, ["happy"])
+
+
 if __name__ == "__main__":
     unittest.main()

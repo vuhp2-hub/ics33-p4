@@ -53,7 +53,7 @@ class Terminal:
         """Should not be implemented. Defined here as Terminal is part of option's symbols"""
         raise NotImplemented
 
-    def generate(self, _: Grammar):
+    def generate(self, _: Grammar, __=random.choices):
         yield self._value
 
 
@@ -70,10 +70,10 @@ class Variable:
         """Should not be implemented. Defined here as Variable is part of option's symbols"""
         raise NotImplemented
 
-    def generate(self, grammar: Grammar):
+    def generate(self, grammar: Grammar, chooser=random.choices):
         """Call the rule that describes this variable name"""
         rule = grammar.get_rule(self._name)
-        yield from rule.generate(grammar)
+        yield from rule.generate(grammar, chooser)
 
 
 class Option:
@@ -89,9 +89,9 @@ class Option:
     def get_symbols(self):
         return self._symbols
 
-    def generate(self, grammar: Grammar):
+    def generate(self, grammar: Grammar, chooser=random.choices):
         for symbol in self._symbols:
-            yield from symbol.generate(grammar)
+            yield from symbol.generate(grammar, chooser)
 
 
 class Rule:
@@ -107,13 +107,13 @@ class Rule:
     def get_options(self):
         return self._options
 
-    def generate(self, grammar: Grammar):
+    def generate(self, grammar: Grammar, chooser=random.choices):
         """Generate a rule"""
         weights = [option.get_weight() for option in self._options]
         # random.choices: k=1 (number of selections), weights=sequence of relative weights for each item in list; higher means
         # greater chance
-        chosen = random.choices(self._options, weights=weights, k=1)[0]
-        yield from chosen.generate(grammar)
+        chosen = chooser(self._options, weights=weights, k=1)[0]
+        yield from chosen.generate(grammar, chooser)
 
 
 class Grammar:
@@ -128,7 +128,7 @@ class Grammar:
     def get_rule(self, variable_name: str):
         return self._rules[variable_name]
 
-    def generate(self, start_variable: str):
+    def generate(self, start_variable: str, chooser=random.choices):
         """Generate the starter rule"""
         rule = self.get_rule(start_variable)
-        yield from rule.generate(self)
+        yield from rule.generate(self, chooser)
