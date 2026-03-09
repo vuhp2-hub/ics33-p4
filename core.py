@@ -49,6 +49,10 @@ class Terminal:
     def get_value(self):
         return self._value
 
+    def get_name(self):
+        """Should not be implemented. Defined here as Terminal is part of option's symbols"""
+        raise NotImplemented
+
     def generate(self, _: Grammar):
         yield self._value
 
@@ -61,6 +65,10 @@ class Variable:
 
     def get_name(self):
         return self._name
+
+    def get_value(self):
+        """Should not be implemented. Defined here as Variable is part of option's symbols"""
+        raise NotImplemented
 
     def generate(self, grammar: Grammar):
         """Call the rule that describes this variable name"""
